@@ -464,12 +464,18 @@ fn matchStar(patt: []const RegOp, sets: []const CharSet, haystack: []const u8, i
         return OpMatch{ .i = i, .j = next_patt };
     }
     if (i == haystack.len) {
-        if (next_patt[0] == .end) {
-            // That's fine then
-            return OpMatch{ .i = i, .j = next_patt };
+        // Try matching remaining pattern at end-of-string.
+        // matchPattern handles zero-width matches (end anchor, optional
+        // groups, star quantifiers) correctly.
+        const try_end = matchPattern(next_patt, sets, haystack, i);
+        if (try_end) |m2| {
+            return m2;
+        }
+        // Not done, back off a bit
+        if (i > i_in) {
+            i -= 1;
         } else {
-            // We're not done, back off a bit
-            i -= 1; // Haystack always has len > 0 when this is reached.
+            return OpMatch{ .i = i_in, .j = next_patt };
         }
     }
 
