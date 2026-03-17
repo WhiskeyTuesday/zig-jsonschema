@@ -1,0 +1,13 @@
+.{
+    .name = .jsonschema_example,
+    .version = "0.0.0",
+    .fingerprint = 0x87f05f602cf5d668,
+    .dependencies = .{
+        .jsonschema = .{ .path = "../.." },
+    },
+    .paths = .{
+        "build.zig.zon",
+        "build.zig",
+        "validate.zig",
+    },
+}

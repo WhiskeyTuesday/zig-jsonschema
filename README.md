@@ -1,5 +1,8 @@
 # zig-jsonschema
 
+[![CI](https://github.com/whiskeytuesday/zig-jsonschema/actions/workflows/ci.yml/badge.svg)](https://github.com/whiskeytuesday/zig-jsonschema/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 JSON Schema Draft 2020-12 validator in Zig. Single runtime dependency ([mvzr](https://github.com/mnemnion/mvzr) for regex), zero allocations during validation, single-file implementation.
 
 ## Features
@@ -17,7 +20,7 @@ Add to your `build.zig.zon`:
 ```zig
 .dependencies = .{
     .jsonschema = .{
-        .url = "https://github.com/your-org/zig-jsonschema/archive/refs/tags/v0.1.0.tar.gz",
+        .url = "https://github.com/whiskeytuesday/zig-jsonschema/archive/refs/tags/v0.1.0.tar.gz",
         .hash = "...",
     },
 },
@@ -202,7 +205,7 @@ These keywords are recognized and rejected at parse time (`error.UnsupportedKeyw
 
 ## Dependencies
 
-### mvzr v0.3.7
+### mvzr v0.3.8
 
 [mvzr](https://github.com/mnemnion/mvzr) ("Minimum Viable Zig Regex") is a compact bytecode regex engine (~2000 lines, no dependencies beyond `std`). It provides the regex support needed for the `pattern` keyword, `patternProperties`, and the `regex` format validator.
 
