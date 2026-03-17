@@ -253,3 +253,12 @@ Tested against the [official JSON Schema Test Suite](https://github.com/json-sch
 ### Known Failure
 
 One test in `vocabulary.json` fails: a custom metaschema with no validation vocabulary expects all inputs to pass. This requires remote `$schema` resolution to detect that validation is disabled, which we don't support.
+
+## Prior Art
+
+Two other Zig JSON Schema validators exist:
+
+- [**DrDeano/jsonschema**](https://github.com/DrDeano/jsonschema) — Targets Draft 7 with partial keyword coverage (missing `contains`, `if/then/else`, `$ref`, `format`, `uniqueItems`, and others). Appears dormant since December 2022.
+- [**pascalPost/json-schema-validator**](https://github.com/pascalPost/json-schema-validator) — Also targets Draft 7 with broader keyword support but incomplete `$ref` and `definitions` handling.
+
+This project exists because we needed Draft 2020-12, which is the current standard and the schema language underlying OpenAPI 3.1. Neither existing project targets a post-Draft-7 spec.
