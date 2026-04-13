@@ -87,6 +87,60 @@ pub const TypeSet = packed struct {
             .number_string => self.number or self.integer,
         };
     }
+
+    /// Returns the JSON Schema type name(s) for this TypeSet.
+    /// Single type: returns a static string ("string", "object", etc.)
+    /// Multiple types: allocates a comma-joined string ("string, integer")
+    pub fn name(self: TypeSet, allocator: std.mem.Allocator) []const u8 {
+        if (self.isEmpty()) return "any";
+
+        // Fast path: single type (most schemas)
+        const count = @as(u8, @intFromBool(self.object)) + @as(u8, @intFromBool(self.array)) +
+            @as(u8, @intFromBool(self.string)) + @as(u8, @intFromBool(self.number)) +
+            @as(u8, @intFromBool(self.integer)) + @as(u8, @intFromBool(self.boolean)) +
+            @as(u8, @intFromBool(self.null));
+
+        if (count == 1) {
+            if (self.object) return "object";
+            if (self.array) return "array";
+            if (self.string) return "string";
+            if (self.number) return "number";
+            if (self.integer) return "integer";
+            if (self.boolean) return "boolean";
+            if (self.null) return "null";
+        }
+
+        // Multi-type: build comma-separated list
+        const type_names = [_]struct { flag: bool, str: []const u8 }{
+            .{ .flag = self.object, .str = "object" },
+            .{ .flag = self.array, .str = "array" },
+            .{ .flag = self.string, .str = "string" },
+            .{ .flag = self.number, .str = "number" },
+            .{ .flag = self.integer, .str = "integer" },
+            .{ .flag = self.boolean, .str = "boolean" },
+            .{ .flag = self.null, .str = "null" },
+        };
+
+        var buf: [64]u8 = undefined;
+        var pos: usize = 0;
+        var first = true;
+        for (type_names) |entry| {
+            if (entry.flag) {
+                if (!first) {
+                    if (pos + 2 > buf.len) break;
+                    buf[pos] = ',';
+                    buf[pos + 1] = ' ';
+                    pos += 2;
+                }
+                if (pos + entry.str.len > buf.len) break;
+                @memcpy(buf[pos..][0..entry.str.len], entry.str);
+                pos += entry.str.len;
+                first = false;
+            }
+        }
+
+        return allocator.dupe(u8, buf[0..pos]) catch "unknown";
+    }
 };
 
 pub const Format = enum {
@@ -230,6 +284,19 @@ pub fn validate(allocator: std.mem.Allocator, value: std.json.Value, schema: *co
 
 const ValidateError = std.mem.Allocator.Error;
 
+fn valueTypeName(value: std.json.Value) []const u8 {
+    return switch (value) {
+        .object => "object",
+        .array => "array",
+        .string => "string",
+        .integer => "integer",
+        .float => "number",
+        .bool => "boolean",
+        .null => "null",
+        .number_string => "number",
+    };
+}
+
 fn validateInternal(
     result: *ValidationResult,
     value: std.json.Value,
@@ -238,7 +305,11 @@ fn validateInternal(
     schema_path: []const u8,
 ) ValidateError!void {
     if (!schema.type_set.matches(value)) {
-        try result.addError("type mismatch", instance_path, schema_path);
+        const msg = std.fmt.allocPrint(result.allocator, "type mismatch: expected {s}, got {s}", .{
+            schema.type_set.name(result.allocator),
+            valueTypeName(value),
+        }) catch "type mismatch";
+        try result.addError(msg, instance_path, schema_path);
         return;
     }
 
@@ -2421,7 +2492,52 @@ test "validate type mismatch" {
 
     const invalid = validate(allocator, .{ .integer = 42 }, &schema);
     try std.testing.expect(!invalid.isValid());
-    try std.testing.expectEqualStrings("type mismatch", invalid.errors.items[0].message);
+    try std.testing.expectEqualStrings("type mismatch: expected string, got integer", invalid.errors.items[0].message);
+}
+
+test "validate type mismatch includes actual type for object" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+
+    var schema = Schema{ .allocator = allocator, .type_set = .{ .string = true } };
+
+    const json = try std.json.parseFromSlice(std.json.Value, allocator, "{\"a\": 1}", .{});
+    const invalid = validate(allocator, json.value, &schema);
+    try std.testing.expect(!invalid.isValid());
+    try std.testing.expectEqualStrings("type mismatch: expected string, got object", invalid.errors.items[0].message);
+}
+
+test "validate type mismatch with multi-type schema" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+
+    var schema = Schema{ .allocator = allocator, .type_set = .{ .string = true, .integer = true } };
+
+    const json = try std.json.parseFromSlice(std.json.Value, allocator, "{\"a\": 1}", .{});
+    const invalid = validate(allocator, json.value, &schema);
+    try std.testing.expect(!invalid.isValid());
+    try std.testing.expectEqualStrings("type mismatch: expected string, integer, got object", invalid.errors.items[0].message);
+}
+
+test "TypeSet.name" {
+    const allocator = std.testing.allocator;
+    try std.testing.expectEqualStrings("string", (TypeSet{ .string = true }).name(allocator));
+    try std.testing.expectEqualStrings("object", (TypeSet{ .object = true }).name(allocator));
+    try std.testing.expectEqualStrings("any", (TypeSet{}).name(allocator));
+
+    const multi = (TypeSet{ .string = true, .number = true }).name(allocator);
+    defer allocator.free(multi);
+    try std.testing.expectEqualStrings("string, number", multi);
+}
+
+test "valueTypeName" {
+    try std.testing.expectEqualStrings("string", valueTypeName(.{ .string = "hi" }));
+    try std.testing.expectEqualStrings("integer", valueTypeName(.{ .integer = 42 }));
+    try std.testing.expectEqualStrings("number", valueTypeName(.{ .float = 1.5 }));
+    try std.testing.expectEqualStrings("boolean", valueTypeName(.{ .bool = true }));
+    try std.testing.expectEqualStrings("null", valueTypeName(.null));
 }
 
 test "validateDateFormat" {
