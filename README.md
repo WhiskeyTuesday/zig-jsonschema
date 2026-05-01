@@ -185,7 +185,7 @@ These keywords are recognized and rejected at parse time (`error.UnsupportedKeyw
 
 **What they do:** Named anchors within a schema document, allowing `$ref: "#my-anchor"` instead of JSON Pointer paths like `$ref: "#/$defs/foo"`.
 
-**Why not supported:** `$defs` + `$ref` with JSON Pointer paths covers the same functionality. Named anchors add a second naming system that must be tracked and resolved alongside JSON Pointer paths, with no additional expressive power. They also interact with `$dynamicAnchor` (which we don't support), and their primary ergonomic benefit (shorter paths) doesn't justify the implementation complexity.
+**Why not supported:** `$defs` + `$ref` with JSON Pointer paths covers the same functionality. Named anchors add a second naming system that must be tracked and resolved alongside JSON Pointer paths, with no additional expressive power. They also interact with `$dynamicAnchor` (which I don't support), and their primary ergonomic benefit (shorter paths) doesn't justify the implementation complexity.
 
 **Workaround:** Use `$defs` with `$ref: "#/$defs/name"`.
 
@@ -193,7 +193,7 @@ These keywords are recognized and rejected at parse time (`error.UnsupportedKeyw
 
 **What they do:** Declare which JSON Schema vocabularies a metaschema requires. Validators that don't support a required vocabulary must refuse to validate.
 
-**Why not supported:** Vocabulary negotiation is a meta-level feature for validators that need to support arbitrary custom metaschemas. We implement a fixed set of Draft 2020-12 keywords. Supporting `$vocabulary` would require remote `$schema` fetching and vocabulary registry — infrastructure concerns orthogonal to validation.
+**Why not supported:** Vocabulary negotiation is a meta-level feature for validators that need to support arbitrary custom metaschemas. I implement a fixed set of Draft 2020-12 keywords. Supporting `$vocabulary` would require remote `$schema` fetching and vocabulary registry — infrastructure concerns orthogonal to validation.
 
 **Workaround:** None needed — the supported keyword set is documented. If your schema uses only supported keywords, it will validate correctly.
 
@@ -249,12 +249,12 @@ Tested against the [official JSON Schema Test Suite](https://github.com/json-sch
 
 | File | Reason |
 |------|--------|
-| `format.json` | Tests annotation-only semantics (everything passes). We use `optional/format/*.json` which tests assertion semantics — the behavior users expect. |
+| `format.json` | Tests annotation-only semantics (everything passes). I use `optional/format/*.json` which tests assertion semantics — the behavior users expect. |
 | `refRemote.json` | Tests remote `$ref` via URL. Not supported by design (see above). |
 
 ### Known Failure
 
-One test in `vocabulary.json` fails: a custom metaschema with no validation vocabulary expects all inputs to pass. This requires remote `$schema` resolution to detect that validation is disabled, which we don't support.
+One test in `vocabulary.json` fails: a custom metaschema with no validation vocabulary expects all inputs to pass. This requires remote `$schema` resolution to detect that validation is disabled, which I don't support.
 
 ## Prior Art
 
@@ -263,4 +263,4 @@ Two other Zig JSON Schema validators exist:
 - [**DrDeano/jsonschema**](https://github.com/DrDeano/jsonschema) — Targets Draft 7 with partial keyword coverage (missing `contains`, `if/then/else`, `$ref`, `format`, `uniqueItems`, and others). Appears dormant since December 2022.
 - [**pascalPost/json-schema-validator**](https://github.com/pascalPost/json-schema-validator) — Also targets Draft 7 with broader keyword support but incomplete `$ref` and `definitions` handling.
 
-This project exists because we needed Draft 2020-12, which is the current standard and the schema language underlying OpenAPI 3.1. Neither existing project targets a post-Draft-7 spec.
+This project exists because I needed Draft 2020-12, which is the current standard and the schema language underlying OpenAPI 3.1. Neither existing project targets a post-Draft-7 spec.
