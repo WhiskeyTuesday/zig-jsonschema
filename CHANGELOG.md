@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.2.0] - 2026-05-01
+
+### Changed
+
+- Compatible with both Zig 0.15.2 and 0.16.0. `ArrayListUnmanaged` initializers
+  use `.empty` instead of the removed `{}` form.
+
 ## [0.1.0] - 2026-03-16
 
 ### Added

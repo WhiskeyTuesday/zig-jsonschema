@@ -5,6 +5,8 @@
 
 JSON Schema Draft 2020-12 validator in Zig. Single runtime dependency ([mvzr](https://github.com/mnemnion/mvzr) for regex), zero allocations during validation, single-file implementation.
 
+Tested against Zig 0.15.2 and 0.16.0.
+
 ## Features
 
 - **Full Draft 2020-12 keyword support** (see [Supported Keywords](#supported-keywords))
@@ -20,7 +22,7 @@ Add to your `build.zig.zon`:
 ```zig
 .dependencies = .{
     .jsonschema = .{
-        .url = "https://github.com/whiskeytuesday/zig-jsonschema/archive/refs/tags/v0.1.0.tar.gz",
+        .url = "https://github.com/whiskeytuesday/zig-jsonschema/archive/refs/tags/v0.2.0.tar.gz",
         .hash = "...",
     },
 },

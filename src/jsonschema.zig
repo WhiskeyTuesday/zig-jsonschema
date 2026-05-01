@@ -253,7 +253,7 @@ pub const ValidationError = struct {
 
 pub const ValidationResult = struct {
     allocator: std.mem.Allocator,
-    errors: std.ArrayListUnmanaged(ValidationError) = .{},
+    errors: std.ArrayListUnmanaged(ValidationError) = .empty,
 
     pub fn init(allocator: std.mem.Allocator) ValidationResult {
         return .{ .allocator = allocator };
@@ -1864,7 +1864,7 @@ fn parseSchemaWithContext(ctx: *ParseContext, json_val: std.json.Value) SchemaPa
 
     if (obj.get("patternProperties")) |pp_val| {
         if (pp_val == .object) {
-            var patterns = std.ArrayListUnmanaged(PatternProperty){};
+            var patterns: std.ArrayListUnmanaged(PatternProperty) = .empty;
             var pp_it = pp_val.object.iterator();
             while (pp_it.next()) |entry| {
                 const pp_schema = try parseSchemaWithContext(ctx, entry.value_ptr.*);

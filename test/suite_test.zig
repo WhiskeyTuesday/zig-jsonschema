@@ -108,7 +108,7 @@ fn parseGroup(allocator: std.mem.Allocator, val: std.json.Value) !TestGroup {
         else => return error.InvalidFormat,
     };
 
-    var tests = std.ArrayListUnmanaged(TestCase){};
+    var tests: std.ArrayListUnmanaged(TestCase) = .empty;
     for (tests_arr) |t| {
         const tc = parseTestCase(t) catch continue;
         tests.append(allocator, tc) catch continue;
