@@ -1,10 +1,6 @@
 const std = @import("std");
 const mvzr = @import("mvzr");
 
-// =========================================
-// Inlined utilities (no external dependencies)
-// =========================================
-
 const json_util = struct {
     /// Deep equality check for JSON values
     pub fn equals(a: std.json.Value, b: std.json.Value) bool {
@@ -110,7 +106,6 @@ pub const TypeSet = packed struct {
             if (self.null) return "null";
         }
 
-        // Multi-type: build comma-separated list
         const type_names = [_]struct { flag: bool, str: []const u8 }{
             .{ .flag = self.object, .str = "object" },
             .{ .flag = self.array, .str = "array" },
@@ -691,7 +686,6 @@ fn buildPathRaw(allocator: std.mem.Allocator, base: []const u8, suffix: []const 
 
 fn validateEmailFormat(str: []const u8) bool {
     // RFC 5321 simplified: local-part@domain
-    // Find the last @ sign
     var at_pos: ?usize = null;
     for (str, 0..) |c, i| {
         if (c == '@') at_pos = i;
@@ -702,7 +696,6 @@ fn validateEmailFormat(str: []const u8) bool {
     const local = str[0..at];
     const domain = str[at + 1 ..];
 
-    // Validate local part
     if (local[0] == '"') {
         // Quoted string: must end with '"'
         if (local.len < 2 or local[local.len - 1] != '"') return false;
@@ -725,13 +718,11 @@ fn validateEmailFormat(str: []const u8) bool {
         }
     }
 
-    // Validate domain
     if (domain.len == 0) return false;
     if (domain[0] == '[') {
         // IP address literal
         if (domain.len < 3 or domain[domain.len - 1] != ']') return false;
         const inner = domain[1 .. domain.len - 1];
-        // Check for IPv6 literal
         if (inner.len >= 5 and std.ascii.eqlIgnoreCase(inner[0..5], "IPv6:")) {
             return validateIpv6Format(inner[5..]);
         }
@@ -765,7 +756,6 @@ fn validateUriFormat(str: []const u8) bool {
         if (!std.ascii.isAlphanumeric(c) and c != '+' and c != '-' and c != '.') return false;
     }
 
-    // Validate all chars after scheme colon
     if (!validateUriChars(str[colon + 1 ..])) return false;
 
     // If authority present (//), validate userinfo doesn't contain [ or ]
@@ -924,8 +914,6 @@ fn validateALabel(label: []const u8) bool {
     return true;
 }
 
-// --- Punycode decoder (RFC 3492) ---
-
 const punycode_base: u32 = 36;
 const punycode_tmin: u32 = 1;
 const punycode_tmax: u32 = 26;
@@ -965,7 +953,6 @@ fn punycodeDecode(input: []const u8, output: *[256]u21) ?[]const u21 {
         if (c == '-') basic_len = idx;
     }
 
-    // Copy basic codepoints (before last delimiter)
     for (input[0..basic_len]) |c| {
         if (c >= 0x80) return null; // non-basic in basic section
         if (out >= 256) return null;
@@ -1004,7 +991,6 @@ fn punycodeDecode(input: []const u8, output: *[256]u21) ?[]const u21 {
         n += ii / out_plus_1;
         ii %= out_plus_1;
 
-        // Insert codepoint at position ii
         if (out >= 256) return null;
         if (n > 0x10FFFF) return null; // invalid Unicode
 
@@ -1019,8 +1005,6 @@ fn punycodeDecode(input: []const u8, output: *[256]u21) ?[]const u21 {
 
     return output[0..out];
 }
-
-// --- IDNA2008 codepoint classification ---
 
 const IdnaStatus = enum { valid, disallowed, contextj, contexto };
 
@@ -1244,8 +1228,6 @@ fn isHiraganaKatakanaOrHan(cp: u21) bool {
     if (cp >= 0xF900 and cp <= 0xFAFF) return true; // CJK Compatibility Ideographs
     return false;
 }
-
-// --- IDNA2008 Contextual Rules (RFC 5892 Appendix A) ---
 
 fn checkContextJ(codepoints: []const u21, idx: usize) bool {
     const cp = codepoints[idx];

@@ -55,7 +55,6 @@ fn runSuite(comptime name: []const u8, comptime json_bytes: []const u8) SuiteRes
             continue;
         };
 
-        // Try to parse the schema
         const schema = jsonschema.parseSchema(allocator, group.schema) catch |err| {
             // UnsupportedKeyword or InvalidRef means we skip this group
             switch (err) {
@@ -71,7 +70,6 @@ fn runSuite(comptime name: []const u8, comptime json_bytes: []const u8) SuiteRes
             }
         };
 
-        // Run each test case
         for (group.tests) |tc| {
             var result = jsonschema.validate(allocator, tc.data, schema);
             defer result.deinit();
@@ -146,7 +144,6 @@ fn parseTestCase(val: std.json.Value) !TestCase {
     };
 }
 
-// Embed all test suite files
 const suites = .{
     .{ "type", @embedFile("fixtures/type.json") },
     .{ "const", @embedFile("fixtures/const.json") },

@@ -2,8 +2,8 @@ const std = @import("std");
 const jsonschema = @import("jsonschema");
 
 pub fn main() !void {
-    // Schema parsing allocates — use an arena so cleanup is trivial.
-    // Validation itself is zero-allocation.
+    // Schema parsing and validation allocate; separate arenas bound their
+    // lifetimes and reclaim paths and error messages along with each result.
     var schema_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
     defer schema_arena.deinit();
     const schema_alloc = schema_arena.allocator();

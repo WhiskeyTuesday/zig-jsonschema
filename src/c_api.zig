@@ -6,16 +6,8 @@ const jsonschema = @import("jsonschema.zig");
 
 const allocator = std.heap.c_allocator;
 
-// =========================================
-// Opaque handles
-// =========================================
-
 const SchemaHandle = opaque {};
 const ResultHandle = opaque {};
-
-// =========================================
-// Arena-backed schema context
-// =========================================
 
 const SchemaContext = struct {
     arena: std.heap.ArenaAllocator,
@@ -28,10 +20,6 @@ const ResultContext = struct {
     /// Cached JSON output for jsonschema_result_error_json
     cached_json: ?[]const u8 = null,
 };
-
-// =========================================
-// Schema parsing
-// =========================================
 
 /// Parse a JSON Schema from a JSON string.
 /// Returns an opaque handle on success, null on failure.
@@ -67,10 +55,6 @@ export fn jsonschema_free_schema(handle: ?*SchemaHandle) void {
     ctx.arena.deinit();
     allocator.destroy(ctx);
 }
-
-// =========================================
-// Validation
-// =========================================
 
 /// Validate a JSON value against a parsed schema.
 /// Returns a result handle. The caller must free it with jsonschema_free_result().
