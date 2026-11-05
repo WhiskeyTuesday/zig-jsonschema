@@ -4,7 +4,7 @@ const mvzr = @import("mvzr");
 const json_util = struct {
     /// Deep equality check for JSON values
     pub fn equals(a: std.json.Value, b: std.json.Value) bool {
-        if (@intFromEnum(a) != @intFromEnum(b)) {
+        if (@backingInt(a) != @backingInt(b)) {
             const a_num = toNumber(a);
             const b_num = toNumber(b);
             if (a_num != null and b_num != null) {
