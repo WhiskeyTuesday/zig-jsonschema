@@ -5,7 +5,8 @@
 
 JSON Schema Draft 2020-12 validator in Zig. Single runtime dependency ([mvzr](https://github.com/mnemnion/mvzr) for regex), zero allocations during validation, single-file implementation.
 
-Tested against Zig 0.15.2 and 0.16.0.
+This checkout requires Zig 0.17.1. The regex dependency is vendored with its
+license so native and NIF consumers build the same compatibility-patched source.
 
 ## Features
 
