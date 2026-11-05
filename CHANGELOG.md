@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.0] - 2026-11-04
+
+### Changed
+- Require Zig 0.17.1 and update allocator, reflection, JSON and I/O APIs.
+- Vendor the regex dependency with its license and Zig 0.17 compatibility changes
+  so consumers share tracked source rather than patched dependency caches.
+
+### Fixed
+- Compare JSON union tags through their backing integers on Zig 0.17.
+
+### Validation
+- Unit tests pass. The Draft 2020-12 corpus retains its existing result:
+  1,190 passed, 305 skipped and one known vocabulary-case failure.
+
 ## [0.2.0] - 2026-05-01
 
 ### Changed

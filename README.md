@@ -23,7 +23,7 @@ Add to your `build.zig.zon`:
 ```zig
 .dependencies = .{
     .jsonschema = .{
-        .url = "https://github.com/whiskeytuesday/zig-jsonschema/archive/refs/tags/v0.2.0.tar.gz",
+        .url = "https://github.com/whiskeytuesday/zig-jsonschema/archive/refs/tags/v0.3.0.tar.gz",
         .hash = "...",
     },
 },
